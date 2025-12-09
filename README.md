@@ -125,3 +125,6 @@ OSMD가 MusicXML 파일을 읽어 웹뷰에 악보를 렌더링합니다.
 ● 음성 명령으로 악보 즉시 교체
 
 T 키 → 곡 제목 말하기 → 새 악보 자동 로드
+
+----This project uses several open-source libraries (OpenCV, Mediapipe, Pygame, etc...)
+All dependencies retain their original licenses.
