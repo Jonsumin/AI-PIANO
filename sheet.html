@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+
+<!-- OSMD 로드 -->
+<script src="https://cdn.jsdelivr.net/npm/opensheetmusicdisplay/build/opensheetmusicdisplay.min.js"></script>
+
+<style>
+  body {
+    margin: 0;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  #osmd {
+    width: 800px;
+    height: 300px;
+    margin: 0 auto;
+  }
+</style>
+
+</head>
+<body>
+
+<div id="osmd"></div>
+
+<script>
+  let osmd = null;
+  let isScoreLoaded = false;
+
+
+  // 1) 악보 로드 (곡 변경 시 호출)
+  async function setScore(name) {
+
+    const url = "scores/" + name + ".musicxml";
+
+    // 이미 OSMD가 존재하면 내부 구조를 초기화
+    if (osmd) {
+      osmd = null;
+      document.getElementById("osmd").innerHTML = "";
+    }
+
+    osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay("osmd", {
+      followCursor: true,
+      drawCursor: true,
+    });
+
+    await osmd.load(url);
+    await osmd.render();
+
+    isScoreLoaded = true;
+    console.log("✔ 악보 로드 완료:", name);
+
+    osmd.cursor.show();
+    osmd.cursor.reset();
+  }
+
+
+  // 2) 노트 하이라이트 (Python → JS)
+  function highlightNoteAtIndex(noteIndex) {
+    if (!isScoreLoaded) return;
+
+    try {
+      const cursor = osmd.cursor;
+      cursor.show();
+      cursor.reset();
+
+      for (let i = 0; i < noteIndex; i++) {
+        cursor.next();
+      }
+
+      // 실제 노트 요소 가져오기
+      const notes = cursor.notesUnderCursor();
+
+      if (notes && notes.length > 0) {
+        notes.forEach(n => {
+          n.svgElement.style.fill = "yellow";       // 노트 색 변경
+          n.svgElement.style.stroke = "red";        // 테두리 색 강조
+        });
+      }
+
+      console.log("하이라이트 노트:", noteIndex);
+    } catch (err) {
+      console.log("하이라이트 오류:", err);
+    }
+  }
+
+
+  // 3) 하이라이트 초기화
+  function resetHighlight() {
+    if (!isScoreLoaded) return;
+    osmd.cursor.reset();
+  }
+
+</script>
+
+</body>
+</html>
